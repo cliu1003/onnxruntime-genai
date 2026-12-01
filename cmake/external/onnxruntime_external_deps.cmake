@@ -77,6 +77,16 @@ FetchContent_Declare(
 set(OCOS_BUILD_PRESET ort_genai)
 onnxruntime_fetchcontent_makeavailable(onnxruntime_extensions)
 
+# Tokenizers such as MiniCPM5 use a bare `\p{N}+` alternative, which std::regex cannot compile.
+if(NOT EXISTS "${onnxruntime_extensions_SOURCE_DIR}/.onnx-rt-applied-pnplus-pretokenizer")
+  execute_process(
+    COMMAND git apply -- "${CMAKE_CURRENT_LIST_DIR}/onnxruntime_extensions/pnplus-pretokenizer.patch"
+    WORKING_DIRECTORY       "${onnxruntime_extensions_SOURCE_DIR}"
+    COMMAND_ERROR_IS_FATAL  ANY
+  )
+  file(TOUCH "${onnxruntime_extensions_SOURCE_DIR}/.onnx-rt-applied-pnplus-pretokenizer")
+endif()
+
 list(APPEND EXTERNAL_LIBRARIES
   onnxruntime_extensions
   ocos_operators
